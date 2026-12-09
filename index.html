@@ -117,9 +117,37 @@ function gameInfo(g) {
   return [g.date && 'Обмен подарками: ' + fmtDate(g.date), g.budget && 'Бюджет: ' + g.budget]
     .filter(Boolean).map(esc).join('<br>');
 }
+const auth = {
+  get() { try { return JSON.parse(sessionStorage.getItem('santa_auth') || 'null'); } catch { return null; } },
+  set(v) { try { sessionStorage.setItem('santa_auth', JSON.stringify(v)); } catch {} },
+  clear() { try { sessionStorage.removeItem('santa_auth'); } catch {} }
+};
 
+function viewLogin() {
+  app.innerHTML = `
+    <h2 class="pt">Вход для организатора</h2>
+    <p class="lead">Создавать игры может только организатор.</p>
+    <section><form id="lf">
+      <label>Логин<input name="login" autocomplete="username" required></label>
+      <label>Пароль<input name="pass" type="password" autocomplete="current-password" required></label>
+      <button class="btn">Войти</button>
+      <p class="err" id="err" role="alert"></p>
+    </form></section>`;
+  const f = document.getElementById('lf'), err = document.getElementById('err');
+  f.onsubmit = async e => {
+    e.preventDefault(); err.textContent = '';
+    const btn = f.querySelector('button'); btn.disabled = true;
+    const a = {login: f.login.value.trim(), pass: f.pass.value};
+    try {
+      const ok = await rpc('santa_check_admin', {p_login: a.login, p_pass: a.pass});
+      if (!ok) throw new Error('Неверный логин или пароль');
+      auth.set(a); viewCreate();
+    } catch (x) { err.textContent = x.message; btn.disabled = false; }
+  };
+}
 /* ---------- Создание игры ---------- */
 function viewCreate() {
+  const a = auth.get(); if (!a) return viewLogin();
   const saved = store.get('santa_admin');
   app.innerHTML = `
     <h2 class="pt">Тайный Санта</h2>
@@ -164,11 +192,14 @@ function viewCreate() {
     try {
       const r = await rpc('santa_create_game', {
         p_title: fd.get('title'), p_date: fd.get('date') || null, p_budget: fd.get('budget'),
-        p_names: names, p_excl: excl
+        p_names: names, p_excl: excl, p_login: a.login, p_pass: a.pass
       });
       store.set('santa_admin', r.admin_token);
       location.hash = 'a=' + r.admin_token;
-    } catch (x) { fail(x.message); btn.disabled = false; }
+    } catch (x) {
+      if (/парол/i.test(x.message)) { auth.clear(); return viewLogin(); }
+      fail(x.message); btn.disabled = false;
+    }
   };
 }
 
@@ -295,7 +326,7 @@ async function route() {
   try {
     if (p.get('a')) await viewAdmin(p.get('a'));
     else if (p.get('p')) await viewPlayer(p.get('p'));
-    else viewCreate();
+    else { auth.get() ? viewCreate() : viewLogin(); }
   } catch (x) {
     app.innerHTML = `<h2 class="pt">Не получилось открыть</h2><p class="err">${esc(x.message)}</p><p><a href="#">На главную</a></p>`;
   }
