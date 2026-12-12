@@ -228,7 +228,7 @@ async function viewAdmin(tok) {
 
   app.querySelectorAll('[data-copy]').forEach(b => b.onclick = async () => {
     const p = players[b.dataset.copy];
-    const text = `🎄 Огонёк в Симагино: «${g.title}». Твоя личная ссылка, никому её не показывай: ${linkOf(p)}`;
+    const text = `${linkOf(p)}`;
     try { await navigator.clipboard.writeText(text); } catch { prompt('Скопируйте текст:', text); }
     b.textContent = 'Скопировано'; setTimeout(() => b.textContent = 'Копировать', 1500);
   });
