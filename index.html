@@ -88,6 +88,7 @@ footer{text-align:center;color:#a9d4bd;font-size:.9rem;padding:6px 18px 36px}
 const SUPABASE_URL = 'https://d5dobaspqleheh6akc4b.laqt4bj7.apigw.yandexcloud.net';
 const ANON_KEY = 'sb_publishable_dMlxXbgUDjwiv2SHa2eL_g_E3qLtbwf';
 const TEST_MODE = true; // на время тестов true: появляются кнопки сброса. Перед игрой поставьте false
+const ADMIN_LOGIN = 'natalysp2301@gmail.com'; // впишите свой текущий логин организатора
 // ===========================================================================
 
 const app = document.getElementById('app');
@@ -125,25 +126,8 @@ const auth = {
 
 function viewLogin() {
   app.innerHTML = `
-    <h2 class="pt">Вход для организатора</h2>
-    <p class="lead">Создавать игры может только организатор.</p>
-    <section><form id="lf">
-      <label>Логин<input name="login" autocomplete="username" required></label>
-      <label>Пароль<input name="pass" type="password" autocomplete="current-password" required></label>
-      <button class="btn">Войти</button>
-      <p class="err" id="err" role="alert"></p>
-    </form></section>`;
-  const f = document.getElementById('lf'), err = document.getElementById('err');
-  f.onsubmit = async e => {
-    e.preventDefault(); err.textContent = '';
-    const btn = f.querySelector('button'); btn.disabled = true;
-    const a = {login: f.login.value.trim(), pass: f.pass.value};
-    try {
-      const ok = await rpc('santa_check_admin', {p_login: a.login, p_pass: a.pass});
-      if (!ok) throw new Error('Неверный логин или пароль');
-      auth.set(a); viewCreate();
-    } catch (x) { err.textContent = x.message; btn.disabled = false; }
-  };
+    <h2 class="pt">Огонёк в Симагино 🎄</h2>
+    <p class="lead">Здесь у каждого участника своя личная ссылка. Если у вас её нет, спросите организатора.</p>`;
 }
 /* ---------- Создание игры ---------- */
 function viewCreate() {
@@ -323,8 +307,16 @@ async function viewPlayer(tok) {
 async function route() {
   const p = new URLSearchParams(location.hash.slice(1));
   window.scrollTo(0, 0);
-  try {
-    if (p.get('a')) await viewAdmin(p.get('a'));
+    try {
+    if (p.get('create')) {
+      const secret = p.get('create');
+      history.replaceState(null, '', location.pathname + location.search); // убираем секрет из адресной строки
+      const ok = await rpc('santa_check_admin', {p_login: ADMIN_LOGIN, p_pass: secret});
+      if (!ok) throw new Error('Ссылка недействительна');
+      auth.set({login: ADMIN_LOGIN, pass: secret});
+      viewCreate();
+    }
+    else if (p.get('a')) await viewAdmin(p.get('a'));
     else if (p.get('p')) await viewPlayer(p.get('p'));
     else { auth.get() ? viewCreate() : viewLogin(); }
   } catch (x) {
