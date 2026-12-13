@@ -72,6 +72,22 @@ main>p>a{color:var(--gold)}
 .ok{color:var(--pine);font-weight:600}
 footer{text-align:center;color:#a9d4bd;font-size:.9rem;padding:6px 18px 36px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html, body {
+  overflow-x: hidden;        /* горизонтальный скролл запрещён */
+  width: 100%;
+  max-width: 100vw;
+}
+
+* {
+  box-sizing: border-box;    /* паддинги и рамки не распирают элементы */
+  min-width: 0;
+}
+
+img, svg, video, table {
+  max-width: 100%;           /* контент не вылезает за контейнер */
+  height: auto;
+}
+
 </style>
 </head>
 <body>
