@@ -279,7 +279,7 @@ async function viewPlayer(tok) {
       <section><h2>Жеребьёвка ещё не прошла</h2>
         <p class="muted">Загляни по этой же ссылке позже, когда организатор запустит жеребьёвку.</p></section>`}
     <section><h2>Мой вишлист</h2>
-      <p class="muted">Что хочется получить? Твой Тайный Санта очень ждет твои пожелания</p>
+      <p class="muted">Что хочется получить? Тайный Санта очень ждет твои пожелания</p>
       <textarea id="wl" rows="5" maxlength="2000" placeholder="Книги, носки, конструктор, что-нибудь вкусное…">${esc(d.me.wishlist)}</textarea>
       <p><button class="btn" id="save">Сохранить</button> <span class="ok" id="st"></span></p>
     </section>
@@ -296,7 +296,7 @@ async function viewPlayer(tok) {
     try {
       await rpc('santa_save_wishlist', {p_token: tok, p_text: document.getElementById('wl').value});
       st.classList.remove('ok'); void st.offsetWidth; st.classList.add('ok');
-      st.textContent = '🎅 Санта уже в курсе!';
+      st.textContent = '🎅 Санта теперь будет в курсе!';
       setTimeout(() => { st.textContent = ''; }, 3500);
     } catch (x) { st.classList.remove('ok'); st.style.color = 'var(--red)'; st.textContent = x.message; }
     btn.disabled = false;
